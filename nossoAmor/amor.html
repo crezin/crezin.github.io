@@ -676,7 +676,7 @@ input[type=range].vol-slider::-webkit-slider-thumb {
 
   <!-- TEMPORIZADOR -->
   <div id="timer-section">
-    <div class="timer-label">💜 Desde que te vi...</div>
+    <div class="timer-label">💜 Juntos há...</div>
     <div class="timer-blocks">
       <div class="timer-block">
         <span class="timer-num" id="t-anos">0</span>
@@ -733,7 +733,7 @@ input[type=range].vol-slider::-webkit-slider-thumb {
     <div class="music-controls">
 
       <button class="ctrl-btn play-btn" id="btn-play">▶</button>
-
+      
     </div>
 
     <!-- progresso -->
@@ -747,7 +747,7 @@ input[type=range].vol-slider::-webkit-slider-thumb {
       </div>
     </div>
 
-
+   
 
 
   </div>
@@ -935,78 +935,33 @@ input[type=range].vol-slider::-webkit-slider-thumb {
 
 <script>
 // ══════════════════════════════════════════════
-// 📅 DATA DE INÍCIO
-// Data em que você a viu pela primeira vez:
-// 22 de dezembro de 2025.
-// O horário foi definido como meia-noite porque você informou apenas a data.
-// Usamos o horário local do computador/celular para evitar problemas de fuso horário.
+// 📅 DATA DE INÍCIO DO RELACIONAMENTO
+// 👉 Troque pelo dia em que vocês ficaram juntos!
+//    Formato: new Date('ANO-MÊS-DIA')
+//    Exemplo: new Date('2023-06-15')  = 15 de junho de 2023
+// ══════════════════════════════════════════════
 const dataInicio = new Date(2025, 11, 22, 0, 0, 0);
-
-// Adiciona meses mantendo o dia do mês (22) e ajustando meses mais curtos.
-function adicionarMeses(data, quantidade) {
-  const resultado = new Date(data);
-  const diaOriginal = resultado.getDate();
-
-  resultado.setDate(1);
-  resultado.setMonth(resultado.getMonth() + quantidade);
-
-  const ultimoDiaDoMes = new Date(
-    resultado.getFullYear(),
-    resultado.getMonth() + 1,
-    0
-  ).getDate();
-
-  resultado.setDate(Math.min(diaOriginal, ultimoDiaDoMes));
-  return resultado;
-}
+  setInterval(atualizarTimer, 1000);
+atualizarTimer();// ← MUDE AQUI
 
 function atualizarTimer() {
   const agora = new Date();
+  let diffMs = agora - dataInicio;
+  if (diffMs < 0) diffMs = 0;
 
-  let anos = 0;
-  let meses = 0;
-  let dias = 0;
-  let horas = 0;
-  let min = 0;
-  let seg = 0;
+  const seg   = Math.floor(diffMs / 1000) % 60;
+  const min   = Math.floor(diffMs / 60000) % 60;
+  const horas = Math.floor(diffMs / 3600000) % 24;
+  const dias  = Math.floor(diffMs / 86400000) % 30;
+  const meses = Math.floor(diffMs / (86400000 * 30)) % 12;
+  const anos  = Math.floor(diffMs / (86400000 * 365));
 
-  // Antes da data inicial, mantém o temporizador zerado.
-  if (agora >= dataInicio) {
-    let cursor = new Date(dataInicio);
-
-    // Conta anos completos pelo calendário.
-    while (adicionarMeses(cursor, 12) <= agora) {
-      cursor = adicionarMeses(cursor, 12);
-      anos++;
-    }
-
-    // Conta os meses completos restantes.
-    while (adicionarMeses(cursor, 1) <= agora) {
-      cursor = adicionarMeses(cursor, 1);
-      meses++;
-    }
-
-    // Conta os dias de calendário restantes, respeitando o tamanho real dos meses.
-    const dataCursor = Date.UTC(
-      cursor.getFullYear(), cursor.getMonth(), cursor.getDate()
-    );
-    const dataHoje = Date.UTC(
-      agora.getFullYear(), agora.getMonth(), agora.getDate()
-    );
-    dias = Math.floor((dataHoje - dataCursor) / 86400000);
-
-    // O início foi definido para 00:00, então estes são os valores restantes do dia.
-    horas = agora.getHours();
-    min = agora.getMinutes();
-    seg = agora.getSeconds();
-  }
-
-  document.getElementById('t-anos').textContent  = String(anos).padStart(2, '0');
-  document.getElementById('t-meses').textContent = String(meses).padStart(2, '0');
-  document.getElementById('t-dias').textContent  = String(dias).padStart(2, '0');
-  document.getElementById('t-horas').textContent = String(horas).padStart(2, '0');
-  document.getElementById('t-min').textContent   = String(min).padStart(2, '0');
-  document.getElementById('t-seg').textContent   = String(seg).padStart(2, '0');
+  document.getElementById('t-anos').textContent  = String(anos).padStart(2,'0');
+  document.getElementById('t-meses').textContent = String(meses).padStart(2,'0');
+  document.getElementById('t-dias').textContent  = String(dias).padStart(2,'0');
+  document.getElementById('t-horas').textContent = String(horas).padStart(2,'0');
+  document.getElementById('t-min').textContent   = String(min).padStart(2,'0');
+  document.getElementById('t-seg').textContent   = String(seg).padStart(2,'0');
 }
 
 setInterval(atualizarTimer, 1000);
@@ -1030,6 +985,7 @@ function criarParticula() {
   setTimeout(() => el.remove(), 20000);
 }
 
+
 const isMobile = window.innerWidth < 600;
 
 // menos partículas no celular
@@ -1039,7 +995,6 @@ setInterval(criarParticula, intervalo);
 // menos partículas iniciais
 const qtdInicial = isMobile ? 3 : 8;
 for(let i=0; i<qtdInicial; i++) setTimeout(criarParticula, i*300);
-
 // ══════════════════════════════════════════════
 // FADE IN AO ROLAR (Intersection Observer)
 // ══════════════════════════════════════════════
@@ -1052,7 +1007,6 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 
 document.querySelectorAll('.foto-card').forEach(el => observer.observe(el));
-
 // ===== PLAYER DE MÚSICA =====
 const audio     = document.getElementById('player');
 const btnPlay   = document.getElementById('btn-play');
@@ -1065,7 +1019,6 @@ const wavesDiv  = document.getElementById('waves');
 // gera as barras de onda
 const NUM_BARS = window.innerWidth < 600 ? 10 : 22;
 const bars = [];
-
 for (let i = 0; i < NUM_BARS; i++) {
   const b = document.createElement('div');
   b.className = 'wave-bar';
@@ -1108,23 +1061,25 @@ btnPlay.addEventListener('click', (e) => {
   else { audio.play().catch(() => {}); setPlaying(true); }
 });
 
+
+
+
+
+
 // tempo
 function fmt(s) {
   const m = Math.floor(s / 60);
   return m + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 }
-
 audio.addEventListener('timeupdate', () => {
   if (!audio.duration) return;
   const pct = (audio.currentTime / audio.duration) * 100;
   fill.style.width = pct + '%';
   timeCur.textContent = fmt(audio.currentTime);
 });
-
 audio.addEventListener('loadedmetadata', () => {
   timeTot.textContent = fmt(audio.duration);
 });
-
 audio.addEventListener('ended', () => setPlaying(false));
 
 // progresso clicável e arrastável (funciona no celular também)
@@ -1134,7 +1089,6 @@ function seekTo(e) {
   const pct = Math.max(0, Math.min(1, x / rect.width));
   audio.currentTime = pct * audio.duration;
 }
-
 track.addEventListener('click', seekTo);
 track.addEventListener('touchstart', seekTo, { passive: true });
 </script>
