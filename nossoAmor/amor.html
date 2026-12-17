@@ -940,7 +940,9 @@ input[type=range].vol-slider::-webkit-slider-thumb {
 //    Formato: new Date('ANO-MÊS-DIA')
 //    Exemplo: new Date('2023-06-15')  = 15 de junho de 2023
 // ══════════════════════════════════════════════
-const dataInicio = new Date('2025-12-21');  // ← MUDE AQUI
+const dataInicio = new Date(2025, 11, 22, 0, 0, 0);
+  setInterval(atualizarTimer, 1000);
+atualizarTimer();// ← MUDE AQUI
 
 function atualizarTimer() {
   const agora = new Date();
